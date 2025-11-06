@@ -38,7 +38,7 @@ jobs:
       run: |
         echo "RELEASE_VERSION=$(mvn help:evaluate -Dexpression=project.version -q -DforceStdout)" >> $GITHUB_ENV
     - name: Restore Maven cache
-      uses: skjolber/maven-cache-github-action@v3.1.1
+      uses: skjolber/maven-cache-github-action@v3.1.2
       with:
         step: restore
     - name: Build with Maven
@@ -52,11 +52,22 @@ jobs:
       with:
         files: "**/*-reports/*.xml"
     - name: Publish to GitHub Packages
-      run: mvn --batch-mode -Pgithub-snapshot deploy
+      run: mvn --batch-mode -DskipTests -Pgithub-snapshot deploy
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    - uses: jfrog/setup-jfrog-cli@v4
+      env:
+        # JFrog Platform url
+        JF_URL: https://m.lifs-tools.org/
+        JF_USER: github-deployer
+        JF_PASSWORD: ${{ secrets.ARTIFACTORY_TOKEN }}
+    - name: maven build
+      run: |
+            jf mvn-config --repo-deploy-releases=lifs-libs-release-local --repo-deploy-snapshots=lifs-libs-snapshot-local # mention the names of your release and snapshot repos within the jfrog artifacory
+            jf mvn -B deploy -DskipTests -Pjfrog --file pom.xml
+            jf rt bp # (optional, deploy build info, use --dry-run flag to see the build info in console without committing it)
     - name: Save Maven cache
-      uses: skjolber/maven-cache-github-action@v3.1.1
+      uses: skjolber/maven-cache-github-action@v3.1.2
       with:
         step: save
 
