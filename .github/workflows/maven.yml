@@ -56,7 +56,7 @@ jobs:
       uses: actions/upload-artifact@v4
       with:
         name: jmztabm-snapshot
-        path: build/libs/jmztabm-cli-*.jar
+        path: cli/target/jmztabm-cli-*.jar
 
     # - name: Publish to LIFS Tools Artifactory m.lifs-tools.org
     #   run: ./mvnw -B deploy -Pgithub-snapshot -DskipTests --file pom.xml
